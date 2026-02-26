@@ -105,6 +105,34 @@
             margin-bottom: 24px;
         }
         .no-beekeepers a { color: #d97706; font-weight: 600; }
+
+        /* Autocomplete */
+        .autocomplete-wrapper { position: relative; }
+        .autocomplete-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #f59e0b;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .autocomplete-results.show { display: block; }
+        .autocomplete-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .autocomplete-item:last-child { border-bottom: none; }
+        .autocomplete-item:hover { background: #fef3c7; }
+        .autocomplete-item-name { font-weight: 600; color: #333; display: block; }
+        .autocomplete-item-email { font-size: 0.85em; color: #666; }
     </style>
 </head>
 <body>
@@ -135,13 +163,19 @@
                 <!-- Apicultor -->
                 <div class="section-header">Apicultor</div>
 
-                <label for="beekeeper_id">Apicultor *</label>
-                <select id="beekeeper_id" name="beekeeper_id" required {% if not beekeepers %}disabled{% endif %}>
-                    <option value="">Selecione um apicultor aprovado...</option>
-                    {% for b in beekeepers %}
-                    <option value="{{ b.id }}">{{ b.name }} — {{ b.email }}</option>
-                    {% endfor %}
-                </select>
+                <label for="beekeeper_search">Apicultor *</label>
+                <div class="autocomplete-wrapper">
+                    <input
+                        type="text"
+                        id="beekeeper_search"
+                        placeholder="Digite o nome ou e-mail para buscar..."
+                        autocomplete="off"
+                        {% if not beekeepers %}disabled{% endif %}
+                        required
+                    >
+                    <div id="beekeeper_results" class="autocomplete-results"></div>
+                </div>
+                <input type="hidden" id="beekeeper_id" name="beekeeper_id" required>
 
                 <!-- Lote -->
                 <div class="section-header">Informações do Lote</div>
@@ -219,5 +253,68 @@
             </form>
         </div>
     </div>
+
+    <script>
+        // Searchable beekeeper autocomplete
+        const beekeepers = [
+            {% for b in beekeepers %}
+            { id: "{{ b.id }}", name: "{{ b.name }}", email: "{{ b.email }}" },
+            {% endfor %}
+        ];
+
+        const searchInput = document.getElementById('beekeeper_search');
+        const resultsDiv = document.getElementById('beekeeper_results');
+        const hiddenInput = document.getElementById('beekeeper_id');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase().trim();
+
+            if (query.length < 2) {
+                resultsDiv.classList.remove('show');
+                resultsDiv.innerHTML = '';
+                hiddenInput.value = '';
+                return;
+            }
+
+            // Filter beekeepers
+            const filtered = beekeepers.filter(b =>
+                b.name.toLowerCase().includes(query) ||
+                b.email.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                resultsDiv.innerHTML = '<div class="autocomplete-item" style="color:#999;">Nenhum apicultor encontrado</div>';
+                resultsDiv.classList.add('show');
+                hiddenInput.value = '';
+                return;
+            }
+
+            // Show results
+            resultsDiv.innerHTML = filtered.map(b => `
+                <div class="autocomplete-item" data-id="${b.id}" data-name="${b.name}" data-email="${b.email}">
+                    <span class="autocomplete-item-name">${b.name}</span>
+                    <span class="autocomplete-item-email">${b.email}</span>
+                </div>
+            `).join('');
+            resultsDiv.classList.add('show');
+        });
+
+        // Select beekeeper
+        resultsDiv.addEventListener('click', (e) => {
+            const item = e.target.closest('.autocomplete-item');
+            if (item && item.dataset.id) {
+                searchInput.value = item.dataset.name;
+                hiddenInput.value = item.dataset.id;
+                resultsDiv.classList.remove('show');
+            }
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!searchInput.contains(e.target) && !resultsDiv.contains(e.target)) {
+                resultsDiv.classList.remove('show');
+            }
+        });
+    </script>
 </body>
 </html>
