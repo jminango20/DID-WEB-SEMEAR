@@ -225,9 +225,9 @@
                     </div>
                 </div>
 
-                <label for="quality_score">Score de Qualidade (0-100)</label>
-                <input type="number" id="quality_score" name="quality_score" placeholder="85" min="0" max="100" step="1"
-                    oninvalid="this.setCustomValidity(this.validity.rangeOverflow ? 'O valor deve ser no máximo 100.' : this.validity.rangeUnderflow ? 'O valor deve ser no mínimo 0.' : '')"
+                <label for="quality_score">Score de Qualidade (0-100) *</label>
+                <input type="number" id="quality_score" name="quality_score" placeholder="85" min="0" max="100" step="1" required
+                    oninvalid="this.setCustomValidity(this.validity.valueMissing ? 'Por favor, preencha este campo.' : this.validity.rangeOverflow ? 'O valor deve ser no máximo 100.' : this.validity.rangeUnderflow ? 'O valor deve ser no mínimo 0.' : '')"
                     oninput="this.setCustomValidity('')">
 
                 <!-- Certificações -->
