@@ -255,11 +255,11 @@ function displayHoneyCredential(credential, container) {
         </div>
         <div class="detail-row">
             <span class="detail-label">Umidade</span>
-            <span class="detail-value">${quality.moisture || '-'}</span>
+            <span class="detail-value">${quality.moisture ? quality.moisture + '%' : '-'}</span>
         </div>
         <div class="detail-row">
             <span class="detail-label">HMF</span>
-            <span class="detail-value">${quality.hmf || '-'}</span>
+            <span class="detail-value">${quality.hmf ? quality.hmf + ' mg/kg' : '-'}</span>
         </div>
         <div class="detail-row">
             <span class="detail-label">Score de Qualidade</span>

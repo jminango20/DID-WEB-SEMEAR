@@ -91,8 +91,13 @@ def issue():
     quantity_kg_raw = float(request.form.get('quantity_kg') or 0)
     quantity_kg = int(quantity_kg_raw) if quantity_kg_raw == int(quantity_kg_raw) else quantity_kg_raw
 
-    moisture = request.form.get('moisture', '').strip()
-    hmf = request.form.get('hmf', '').strip()
+    # Quality analysis fields as numbers (no units)
+    moisture_raw = float(request.form.get('moisture') or 0)
+    moisture = int(moisture_raw) if moisture_raw == int(moisture_raw) else moisture_raw
+
+    hmf_raw = float(request.form.get('hmf') or 0)
+    hmf = int(hmf_raw) if hmf_raw == int(hmf_raw) else hmf_raw
+
     quality_score = int(request.form.get('quality_score') or 0)
     organic_certified = request.form.get('organic_certified') == 'on'
     organic_standard = request.form.get('organic_standard', '').strip()
