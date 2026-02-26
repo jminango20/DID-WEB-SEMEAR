@@ -246,6 +246,48 @@
         document.getElementById('qr-modal').addEventListener('click', function(e) {
             if (e.target === this) closeQR();
         });
+
+        // Real-time status updates
+        async function updateCredentialStatus() {
+            try {
+                const response = await fetch('/api/credentials/status');
+                const result = await response.json();
+
+                if (result.success && result.data) {
+                    const statusMap = result.data;
+
+                    // Update each row's status badge
+                    document.querySelectorAll('td[data-claim-id]').forEach(cell => {
+                        const claimId = cell.getAttribute('data-claim-id');
+                        const isClaimed = statusMap[claimId];
+
+                        if (isClaimed !== undefined) {
+                            const currentBadge = cell.querySelector('.badge');
+                            const currentIsClaimed = currentBadge.classList.contains('badge-claimed');
+
+                            // Only update if status changed
+                            if (isClaimed !== currentIsClaimed) {
+                                if (isClaimed) {
+                                    currentBadge.className = 'badge badge-claimed';
+                                    currentBadge.textContent = 'Reivindicado';
+                                } else {
+                                    currentBadge.className = 'badge badge-pending';
+                                    currentBadge.textContent = 'Pendente';
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar status:', error);
+            }
+        }
+
+        // Poll every 3 seconds
+        setInterval(updateCredentialStatus, 3000);
+
+        // Initial check after 1 second
+        setTimeout(updateCredentialStatus, 1000);
     </script>
 </body>
 </html>

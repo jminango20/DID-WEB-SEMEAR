@@ -189,3 +189,22 @@ def recover_credentials():
     credentials = [row['credential_json'] for row in (result.data or [])]
 
     return jsonify({"success": True, "data": {"credentials": credentials}})
+
+
+@api_bp.route('/credentials/status', methods=['GET'])
+@handle_errors
+def get_credentials_status():
+    """
+    Get claim status for all credentials (for dashboard real-time updates).
+
+    Returns: {"claim_id": true/false, ...}
+    """
+    from utils.database import get_supabase_client
+    supabase = get_supabase_client()
+    result = supabase.table('honey_credentials') \
+        .select('claim_id, claimed') \
+        .execute()
+
+    status_map = {row['claim_id']: row['claimed'] for row in (result.data or [])}
+
+    return jsonify({"success": True, "data": status_map})
