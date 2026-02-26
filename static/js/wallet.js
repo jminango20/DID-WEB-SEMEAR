@@ -54,9 +54,20 @@ function renderWalletHome() {
     const emptyEl = document.getElementById('empty-state');
     if (!listEl) return;
 
-    const credentials = getCredentials();
+    const allCredentials = getCredentials();
 
-    if (credentials.length === 0) {
+    // Filter out corrupted credentials (no ID or invalid structure)
+    const validCredentials = allCredentials.filter(cred => {
+        return cred && cred.id && typeof cred.id === 'string';
+    });
+
+    // If we filtered out corrupted credentials, clean up localStorage
+    if (allCredentials.length !== validCredentials.length) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(validCredentials));
+        console.log(`Removed ${allCredentials.length - validCredentials.length} corrupted credential(s)`);
+    }
+
+    if (validCredentials.length === 0) {
         if (emptyEl) emptyEl.style.display = 'block';
         listEl.style.display = 'none';
         return;
@@ -66,26 +77,24 @@ function renderWalletHome() {
     listEl.style.display = 'block';
     listEl.innerHTML = '';
 
-    credentials.forEach(cred => {
+    validCredentials.forEach(cred => {
         const card = document.createElement('div');
         card.className = 'credential-card';
 
         if (isHoneyCredential(cred)) {
             card.innerHTML = buildHoneyCard(cred);
         } else {
-            // Fallback for other credential types
+            // Fallback for non-honey credentials (shouldn't happen in production)
             const subject = cred.credentialSubject || {};
-            const course = subject.hasCredential || {};
             card.innerHTML = `
                 <div class="credential-header">
                     <span class="credential-icon">📜</span>
                     <div>
-                        <h3>${course.courseName || 'Credencial'}</h3>
+                        <h3>Credencial</h3>
                         <p class="credential-meta">${subject.name || ''}</p>
                     </div>
                 </div>
                 <div class="credential-actions">
-                    <button class="btn-view" onclick="viewCredential('${encodeURIComponent(cred.id)}')">Ver detalhe</button>
                     <button class="btn-delete" onclick="confirmDelete('${encodeURIComponent(cred.id)}')">Excluir</button>
                 </div>
             `;
