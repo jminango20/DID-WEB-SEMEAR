@@ -116,7 +116,7 @@
                     <tr>
                         <td>{{ b.name }}</td>
                         <td>{{ b.email }}</td>
-                        <td>{{ b.cpf }}</td>
+                        <td class="cpf-cell">{{ b.cpf }}</td>
                         <td class="did-cell" title="{{ b.did }}">{{ b.did or '-' }}</td>
                         <td>
                             {% if b.approved %}
@@ -149,5 +149,26 @@
             {% endif %}
         </div>
     </div>
+
+    <script>
+        // Format CPF: XXX.XXX.XXX-XX
+        function formatCPF(cpf) {
+            // Remove all non-digits
+            const digits = cpf.replace(/\D/g, '');
+
+            // Check if it's a valid CPF length
+            if (digits.length !== 11) return cpf;
+
+            // Format: XXX.XXX.XXX-XX
+            return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+        }
+
+        // Format all CPF cells on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.cpf-cell').forEach(cell => {
+                cell.textContent = formatCPF(cell.textContent);
+            });
+        });
+    </script>
 </body>
 </html>
