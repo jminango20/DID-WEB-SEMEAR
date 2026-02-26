@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar Apicultor - Coopamel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
+        nav {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { font-size: 1.3em; }
+        nav a { color: white; text-decoration: none; opacity: 0.85; }
+        nav a:hover { opacity: 1; }
+        .container { max-width: 640px; margin: 40px auto; padding: 0 24px; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        h2 { color: #333; margin-bottom: 8px; }
+        .subtitle { color: #666; margin-bottom: 32px; }
+        label { display: block; font-weight: 600; color: #555; margin-bottom: 6px; }
+        .hint { font-size: 0.82em; color: #999; margin-top: -14px; margin-bottom: 16px; }
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            margin-bottom: 8px;
+            transition: border-color 0.2s;
+        }
+        input:focus { outline: none; border-color: #f59e0b; }
+        .btn-row { display: flex; gap: 12px; margin-top: 8px; }
+        button {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { opacity: 0.9; }
+        .btn-secondary {
+            flex: 0;
+            padding: 14px 24px;
+            background: #f0f0f0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+        }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
+        .alert.error { background: #f8d7da; color: #721c24; }
+        .alert.success { background: #d4edda; color: #155724; }
+        .info-box {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-bottom: 24px;
+            font-size: 0.88em;
+            color: #92400e;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>🍯 Coopamel — Rastreabilidade</h1>
+        <a href="{{ url_for('beekeepers.list_beekeepers') }}">← Lista de Apicultores</a>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>Registrar Novo Apicultor</h2>
+            <p class="subtitle">Gera automaticamente um DID:Web e um par de chaves criptográficas.</p>
+
+            <div class="info-box">
+                Após o registro, o apicultor ficará com status <strong>Pendente de Aprovação</strong>.
+                O administrador precisa aprovar antes de emitir certificados.
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <label for="name">Nome Completo *</label>
+                <input type="text" id="name" name="name" placeholder="João Silva" required>
+                <p class="hint">Será usado para gerar o slug do DID, ex: joao-silva</p>
+
+                <label for="email">E-mail *</label>
+                <input type="email" id="email" name="email" placeholder="joao@example.com" required>
+
+                <label for="cpf">CPF *</label>
+                <input type="text" id="cpf" name="cpf" placeholder="000.000.000-00" required>
+                <p class="hint">Usado apenas para identificação interna</p>
+
+                <div class="btn-row">
+                    <a href="{{ url_for('beekeepers.list_beekeepers') }}" class="btn-secondary">Cancelar</a>
+                    <button type="submit">Registrar Apicultor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

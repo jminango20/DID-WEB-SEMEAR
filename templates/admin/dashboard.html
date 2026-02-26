@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Coopamel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
+        nav {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        nav h1 { font-size: 1.3em; }
+        nav a { color: white; text-decoration: none; opacity: 0.85; margin-left: 20px; }
+        nav a:hover { opacity: 1; }
+        .container { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            text-align: center;
+        }
+        .stat-card .stat-number { font-size: 2em; font-weight: 700; color: #f59e0b; }
+        .stat-card .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
+        .actions { margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-outline {
+            display: inline-block;
+            padding: 12px 24px;
+            background: white;
+            color: #f59e0b;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 2px solid #f59e0b;
+        }
+        .btn-outline:hover { background: #fef3c7; }
+        .section-title { font-size: 1.1em; font-weight: 700; color: #333; margin-bottom: 12px; }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            background: #f9f9f9;
+            padding: 14px 16px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #999;
+            letter-spacing: 0.5px;
+        }
+        td { padding: 14px 16px; border-top: 1px solid #f0f0f0; color: #333; }
+        tr:hover td { background: #fafafa; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-claimed { background: #d4edda; color: #155724; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .empty { text-align: center; padding: 48px; color: #999; }
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .alert.success { background: #d4edda; color: #155724; }
+        .alert.error { background: #f8d7da; color: #721c24; }
+        .btn-qr {
+            padding: 4px 10px;
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #f59e0b;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .btn-qr:hover { background: #f59e0b; color: white; }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+        }
+        .modal h3 { margin-bottom: 8px; color: #333; }
+        .modal p { color: #888; font-size: 0.85em; margin-bottom: 16px; word-break: break-all; }
+        .modal img { border-radius: 8px; max-width: 100%; }
+        .modal-close {
+            margin-top: 16px;
+            padding: 8px 20px;
+            background: #f0f0f0;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <h1>🍯 Coopamel — Rastreabilidade</h1>
+        <div>
+            <a href="{{ url_for('beekeepers.list_beekeepers') }}">Apicultores</a>
+            <a href="{{ url_for('honey.issue') }}">Emitir Certificado</a>
+            <a href="{{ url_for('admin.logout') }}">Sair</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ credentials|length }}</div>
+                <div class="stat-label">Certificados emitidos</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_beekeepers }}</div>
+                <div class="stat-label">Apicultores registrados</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ approved_beekeepers }}</div>
+                <div class="stat-label">Apicultores aprovados</div>
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+            <a href="{{ url_for('honey.issue') }}" class="btn">+ Emitir Certificado de Mel</a>
+            <a href="{{ url_for('beekeepers.register') }}" class="btn-outline">+ Registrar Apicultor</a>
+            <a href="{{ url_for('beekeepers.list_beekeepers') }}" class="btn-outline">Gerenciar Apicultores</a>
+        </div>
+
+        <!-- Credentials table -->
+        <div class="section-title">Certificados de Mel</div>
+        <div class="card">
+            {% if credentials %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Apicultor</th>
+                        <th>E-mail</th>
+                        <th>Lote</th>
+                        <th>Emitido</th>
+                        <th>Estado</th>
+                        <th>Claim ID</th>
+                        <th>QR</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in credentials %}
+                    <tr>
+                        <td>{{ c.beekeeper_name }}</td>
+                        <td>{{ c.beekeeper_email }}</td>
+                        <td>{{ c.batch_number }}</td>
+                        <td>{{ c.issued_at[:10] }}</td>
+                        <td data-claim-id="{{ c.claim_id }}">
+                            {% if c.claimed %}
+                                <span class="badge badge-claimed">Reivindicado</span>
+                            {% else %}
+                                <span class="badge badge-pending">Pendente</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ c.claim_id }}</code></td>
+                        <td>
+                            <button class="btn-qr" onclick="showQR('{{ c.claim_id }}')">📷 QR</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty">
+                <p>Nenhum certificado emitido ainda.</p>
+                <p><a href="{{ url_for('honey.issue') }}">Emitir o primeiro certificado →</a></p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal-overlay" id="qr-modal">
+        <div class="modal">
+            <h3>Código QR de Reivindicação</h3>
+            <p id="qr-url"></p>
+            <img id="qr-img" src="" alt="QR Code">
+            <br>
+            <button class="modal-close" onclick="closeQR()">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        function showQR(claimId) {
+            const url = window.location.origin + '/wallet/claim/' + claimId;
+            document.getElementById('qr-url').textContent = url;
+            document.getElementById('qr-img').src = '/admin/qr/' + claimId;
+            document.getElementById('qr-modal').classList.add('active');
+        }
+        function closeQR() {
+            document.getElementById('qr-modal').classList.remove('active');
+        }
+        document.getElementById('qr-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeQR();
+        });
+    </script>
+</body>
+</html>
