@@ -79,6 +79,10 @@ def register():
         # Generate DID artifacts
         did_info = register_beekeeper_did(name, existing_slugs)
 
+        # Auto-approve if registered by admin, otherwise pending
+        is_admin = session.get('admin_logged_in', False)
+        approved = is_admin
+
         # Insert into DB
         supabase.table('beekeepers').insert({
             'name': name,
@@ -86,10 +90,13 @@ def register():
             'cpf': cpf,
             'slug': did_info['slug'],
             'did': did_info['did'],
-            'approved': False,
+            'approved': approved,
         }).execute()
 
-        flash(f'✓ Apicultor {name} registrado com sucesso. Aguardando aprovação do administrador.', 'success')
+        if is_admin:
+            flash(f'✓ Apicultor {name} registrado e aprovado com sucesso.', 'success')
+        else:
+            flash(f'✓ Apicultor {name} registrado com sucesso. Aguardando aprovação do administrador.', 'success')
         return redirect(url_for('beekeepers.register'))
 
     except Exception as e:
