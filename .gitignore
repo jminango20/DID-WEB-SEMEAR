@@ -13,10 +13,16 @@ build/
 .env
 *.env.local
 
-# Keys — NEVER commit private keys
+# Keys — NEVER commit private keys or generated public keys
 keys/cooperativa/private_key.pem
+keys/cooperativa/public_key.pem
 keys/apicultores/*/private_key.pem
+keys/apicultores/*/public_key.pem
 keys/private_key.pem
+
+# Generated DID documents (auto-generated on registration)
+static/.well-known/did.json
+static/apicultores/*/
 
 # Virtual environments
 venv/

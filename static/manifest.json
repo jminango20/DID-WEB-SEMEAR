@@ -1,0 +1,24 @@
+{
+  "name": "CoopamelWallet - Credenciais de Mel Verificáveis",
+  "short_name": "CoopamelWallet",
+  "description": "Wallet de certificados de origem e qualidade do mel da Coopamel",
+  "start_url": "/wallet/",
+  "display": "standalone",
+  "background_color": "#f59e0b",
+  "theme_color": "#f59e0b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
