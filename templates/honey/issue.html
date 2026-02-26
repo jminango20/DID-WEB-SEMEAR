@@ -315,6 +315,32 @@
                 resultsDiv.classList.remove('show');
             }
         });
+
+        // Portuguese validation messages
+        const form = document.querySelector('form');
+        const requiredFields = form.querySelectorAll('[required]');
+
+        requiredFields.forEach(field => {
+            field.addEventListener('invalid', function(e) {
+                if (this.validity.valueMissing) {
+                    this.setCustomValidity('Por favor, preencha este campo.');
+                }
+            });
+
+            field.addEventListener('input', function() {
+                this.setCustomValidity('');
+            });
+        });
+
+        // Special validation for beekeeper
+        form.addEventListener('submit', (e) => {
+            if (!hiddenInput.value) {
+                e.preventDefault();
+                searchInput.setCustomValidity('Por favor, selecione um apicultor da lista.');
+                searchInput.reportValidity();
+                return false;
+            }
+        });
     </script>
 </body>
 </html>
