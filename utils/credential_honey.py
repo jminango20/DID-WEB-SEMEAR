@@ -59,8 +59,8 @@ def create_honey_credential(
     longitude: float,
     floral_type: str,
     quantity_kg: float,
-    moisture: str,
-    hmf: str,
+    moisture: float,
+    hmf: float,
     quality_score: int,
     organic_certified: bool,
     organic_standard: str,
@@ -90,8 +90,8 @@ def create_honey_credential(
                 "quantityKg": {quantity_kg}
             },
             "qualityAnalysis": {
-                "moisture": "{moisture}",
-                "hmf": "{hmf}",
+                "moisture": {moisture},        
+                "hmf": {hmf},                  
                 "qualityScore": {quality_score}
             },
             "certifications": {
