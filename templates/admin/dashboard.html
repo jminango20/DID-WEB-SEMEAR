@@ -69,6 +69,20 @@
         }
         .btn-outline:hover { background: #E8F5E7; }
         .section-title { font-size: 1.1em; font-weight: 700; color: #333; margin-bottom: 12px; }
+        .section-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .btn-refresh {
+            padding: 8px 16px;
+            background: #f0f0f0;
+            color: #555;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-refresh:hover:not(:disabled) { background: #e0e0e0; }
+        .btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; }
         .card {
             background: white;
             border-radius: 12px;
@@ -193,7 +207,10 @@
         </div>
 
         <!-- Credentials table -->
-        <div class="section-title">Certificados de Mel</div>
+        <div class="section-header-row">
+            <div class="section-title" style="margin-bottom: 0;">Certificados de Mel</div>
+            <button id="refresh-status-btn" class="btn-refresh" onclick="updateCredentialStatus()">🔄 Atualizar Status</button>
+        </div>
         <div class="card">
             {% if credentials %}
             <table>
@@ -264,8 +281,14 @@
             if (e.target === this) closeQR();
         });
 
-        // Real-time status updates
+        // Manual status update - no automatic polling to save resources on free tier hosting
         async function updateCredentialStatus() {
+            const refreshBtn = document.getElementById('refresh-status-btn');
+            if (refreshBtn) {
+                refreshBtn.textContent = 'Atualizando...';
+                refreshBtn.disabled = true;
+            }
+
             try {
                 const response = await fetch('/api/credentials/status');
                 const result = await response.json();
@@ -297,14 +320,13 @@
                 }
             } catch (error) {
                 console.error('Erro ao atualizar status:', error);
+            } finally {
+                if (refreshBtn) {
+                    refreshBtn.textContent = '🔄 Atualizar Status';
+                    refreshBtn.disabled = false;
+                }
             }
         }
-
-        // Poll every 10 seconds (reduced to save server resources)
-        setInterval(updateCredentialStatus, 10000);
-
-        // Initial check after 2 seconds
-        setTimeout(updateCredentialStatus, 2000);
     </script>
 </body>
 </html>
