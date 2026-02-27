@@ -168,6 +168,31 @@ function displayHoneyResults(result) {
             </div>
         </div>
 
+        ${subject.evidence && (subject.evidence.processPhotos?.length || subject.evidence.labDocument) ? `
+        <div class="detail-card">
+            <h3>📸 Evidências</h3>
+            ${subject.evidence.processPhotos?.length ? `
+            <div style="margin-bottom:16px">
+                <div class="detail-label" style="margin-bottom:8px">Fotos do Processo:</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                    ${subject.evidence.processPhotos.map((url, i) =>
+                        `<a href="${url}" target="_blank" style="display:block;width:100px;height:100px;border-radius:8px;overflow:hidden;border:2px solid #e0e0e0">
+                            <img src="${url}" alt="Foto ${i+1}" style="width:100%;height:100%;object-fit:cover">
+                        </a>`
+                    ).join('')}
+                </div>
+            </div>` : ''}
+            ${subject.evidence.labDocument ? `
+            <div class="detail-row">
+                <span class="detail-label">Documento de Análise</span>
+                <span class="detail-value">
+                    <a href="${subject.evidence.labDocument}" target="_blank" style="color:#0E4E0B;text-decoration:none;font-weight:600">
+                        📄 Ver documento →
+                    </a>
+                </span>
+            </div>` : ''}
+        </div>` : ''}
+
         <div class="detail-card">
             <h3>Informações da Credencial</h3>
             <div class="detail-row">

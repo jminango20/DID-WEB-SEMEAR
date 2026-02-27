@@ -173,6 +173,8 @@ def recover_credentials():
 
     Body (JSON): { "email": "apicultor@example.com" }
     """
+    import json as json_module
+
     data = request.get_json(silent=True) or {}
     email = data.get('email', '').strip()
 
@@ -186,7 +188,13 @@ def recover_credentials():
         .eq('beekeeper_email', email) \
         .execute()
 
-    credentials = [row['credential_json'] for row in (result.data or [])]
+    # Parse JSON strings to objects (credential_json is stored as TEXT)
+    credentials = []
+    for row in (result.data or []):
+        cred_json = row['credential_json']
+        # Parse if it's a string, otherwise use as-is
+        credential = json_module.loads(cred_json) if isinstance(cred_json, str) else cred_json
+        credentials.append(credential)
 
     return jsonify({"success": True, "data": {"credentials": credentials}})
 

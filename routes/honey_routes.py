@@ -127,8 +127,55 @@ def issue():
 
         bk = bk_result.data[0]
 
+        # Generate claim_id early for file naming
+        from utils.credential_honey import generate_claim_id
+        claim_id = generate_claim_id()
+
+        # Handle file uploads to Supabase Storage
+        evidence_urls = {
+            'processPhotos': [],
+            'labDocument': None
+        }
+
+        # Upload process photos (max 3)
+        if 'process_photos' in request.files:
+            photos = request.files.getlist('process_photos')
+            for idx, photo in enumerate(photos[:3]):  # Limit to 3
+                if photo and photo.filename:
+                    file_ext = photo.filename.rsplit('.', 1)[1].lower() if '.' in photo.filename else 'jpg'
+                    unique_filename = f"{claim_id}_process_{idx}.{file_ext}"
+
+                    # Upload to Supabase Storage
+                    upload_result = supabase.storage.from_('honey-evidence').upload(
+                        unique_filename,
+                        photo.read(),
+                        {'content-type': photo.content_type}
+                    )
+
+                    # Get public URL
+                    public_url = supabase.storage.from_('honey-evidence').get_public_url(unique_filename)
+                    evidence_urls['processPhotos'].append(public_url)
+
+        # Upload lab document
+        if 'lab_document' in request.files:
+            lab_doc = request.files['lab_document']
+            if lab_doc and lab_doc.filename:
+                file_ext = lab_doc.filename.rsplit('.', 1)[1].lower() if '.' in lab_doc.filename else 'pdf'
+                unique_filename = f"{claim_id}_lab.{file_ext}"
+
+                # Upload to Supabase Storage
+                upload_result = supabase.storage.from_('honey-evidence').upload(
+                    unique_filename,
+                    lab_doc.read(),
+                    {'content-type': lab_doc.content_type}
+                )
+
+                # Get public URL
+                evidence_urls['labDocument'] = supabase.storage.from_('honey-evidence').get_public_url(unique_filename)
+
         # Create honey credential
-        credential, claim_id, blockchain_hash = create_honey_credential(
+        credential, blockchain_hash = create_honey_credential(
+            claim_id=claim_id,
             beekeeper_did=bk['did'],
             beekeeper_name=bk['name'],
             beekeeper_email=bk['email'],
@@ -145,6 +192,7 @@ def issue():
             organic_certified=organic_certified,
             organic_standard=organic_standard,
             sustainable=sustainable,
+            evidence=evidence_urls if (evidence_urls['processPhotos'] or evidence_urls['labDocument']) else None
         )
 
         # Store in DB

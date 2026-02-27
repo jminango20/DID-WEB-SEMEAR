@@ -61,6 +61,30 @@
             font-family: inherit;
         }
         input:focus, select:focus, textarea:focus { outline: none; border-color: #0E4E0B; }
+        input[type="file"] {
+            padding: 10px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        input[type="file"]::file-selector-button {
+            padding: 8px 16px;
+            background: #0E4E0B;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 12px;
+            font-weight: 600;
+        }
+        input[type="file"]::file-selector-button:hover {
+            background: #062E04;
+        }
+        .file-hint {
+            font-size: 0.82em;
+            color: #999;
+            margin-top: -14px;
+            margin-bottom: 18px;
+        }
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .checkbox-row {
             display: flex;
@@ -176,7 +200,7 @@
             </div>
             {% endif %}
 
-            <form method="POST">
+            <form method="POST" enctype="multipart/form-data">
                 <!-- Apicultor -->
                 <div class="section-header">Apicultor</div>
 
@@ -262,6 +286,17 @@
                     <input type="checkbox" id="sustainable" name="sustainable">
                     <label for="sustainable">Produção Sustentável Certificada</label>
                 </div>
+
+                <!-- Evidências -->
+                <div class="section-header">Evidências (Opcional)</div>
+
+                <label for="process_photos">Fotos do Processo (colmenas, cosecha) — máx. 3</label>
+                <input type="file" id="process_photos" name="process_photos" accept="image/*" multiple>
+                <p class="file-hint">📸 JPG, PNG ou WEBP. Máximo 3 imagens, 5MB cada.</p>
+
+                <label for="lab_document">Documento de Análise de Laboratório</label>
+                <input type="file" id="lab_document" name="lab_document" accept="image/*,.pdf">
+                <p class="file-hint">📄 PDF ou imagem do resultado de análise.</p>
 
                 <div class="btn-row">
                     <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary">Cancelar</a>
@@ -364,6 +399,35 @@
                 searchInput.setCustomValidity('Por favor, selecione um apicultor da lista.');
                 searchInput.reportValidity();
                 return false;
+            }
+        });
+
+        // File validation
+        const processPhotosInput = document.getElementById('process_photos');
+        const labDocumentInput = document.getElementById('lab_document');
+
+        processPhotosInput.addEventListener('change', function(e) {
+            const files = e.target.files;
+            if (files.length > 3) {
+                alert('Máximo 3 fotos permitidas. Por favor, selecione menos arquivos.');
+                e.target.value = '';
+                return;
+            }
+            // Check file sizes (5MB max per file)
+            for (let file of files) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert(`Arquivo "${file.name}" excede 5MB. Por favor, selecione arquivos menores.`);
+                    e.target.value = '';
+                    return;
+                }
+            }
+        });
+
+        labDocumentInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.size > 10 * 1024 * 1024) {
+                alert('Arquivo excede 10MB. Por favor, selecione um arquivo menor.');
+                e.target.value = '';
             }
         });
     </script>

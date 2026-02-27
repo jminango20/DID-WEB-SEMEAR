@@ -49,6 +49,7 @@ def generate_blockchain_hash(honey_batch: dict, quality_analysis: dict, certific
 
 
 def create_honey_credential(
+    claim_id: str,
     beekeeper_did: str,
     beekeeper_name: str,
     beekeeper_email: str,
@@ -64,7 +65,8 @@ def create_honey_credential(
     quality_score: int,
     organic_certified: bool,
     organic_standard: str,
-    sustainable: bool
+    sustainable: bool,
+    evidence: dict = None
 ) -> tuple:
     """
     Create and sign a W3C VerifiableCredential of type HoneyOriginQualityCertificate.
@@ -111,10 +113,13 @@ def create_honey_credential(
         }
     }
 
+    Args:
+        claim_id: Pre-generated claim ID (for file naming consistency)
+        evidence: Optional dict with processPhotos (list of URLs) and labDocument (URL)
+
     Returns:
-        Tuple of (signed_credential_dict, claim_id, blockchain_hash)
+        Tuple of (signed_credential_dict, blockchain_hash)
     """
-    claim_id = generate_claim_id()
     now = datetime.now(timezone.utc).isoformat()
 
     cooperative_did = config.DID_METHOD
@@ -145,6 +150,20 @@ def create_honey_credential(
 
     blockchain_hash = generate_blockchain_hash(honey_batch, quality_analysis, certifications)
 
+    credential_subject = {
+        "id": beekeeper_did,
+        "name": beekeeper_name,
+        "email": beekeeper_email,
+        "blockchainHash": blockchain_hash,
+        "honeyBatch": honey_batch,
+        "qualityAnalysis": quality_analysis,
+        "certifications": certifications
+    }
+
+    # Add evidence if provided
+    if evidence:
+        credential_subject["evidence"] = evidence
+
     credential = {
         "@context": [
             "https://www.w3.org/2018/credentials/v1",
@@ -154,15 +173,7 @@ def create_honey_credential(
         "type": ["VerifiableCredential", "HoneyOriginQualityCertificate"],
         "issuer": cooperative_did,
         "issuanceDate": now,
-        "credentialSubject": {
-            "id": beekeeper_did,
-            "name": beekeeper_name,
-            "email": beekeeper_email,
-            "blockchainHash": blockchain_hash,
-            "honeyBatch": honey_batch,
-            "qualityAnalysis": quality_analysis,
-            "certifications": certifications
-        }
+        "credentialSubject": credential_subject
     }
 
     private_key = load_private_key(config.COOPERATIVE_PRIVATE_KEY)
@@ -176,4 +187,4 @@ def create_honey_credential(
         "jws": jws
     }
 
-    return (credential, claim_id, blockchain_hash)
+    return (credential, blockchain_hash)

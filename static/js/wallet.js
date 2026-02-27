@@ -141,8 +141,8 @@ function buildHoneyCard(cred) {
         </div>
         ${badges ? `<div class="credential-badges">${badges}</div>` : ''}
         <div class="credential-actions">
-            <button class="btn-view" onclick="viewCredential('${encodeURIComponent(cred.id)}')">Ver detalle</button>
-            <button class="btn-delete" onclick="confirmDelete('${encodeURIComponent(cred.id)}')">Eliminar</button>
+            <button class="btn-view" onclick="viewCredential('${encodeURIComponent(cred.id)}')">Ver detalhes</button>
+            <button class="btn-delete" onclick="confirmDelete('${encodeURIComponent(cred.id)}')">Excluir</button>
         </div>
     `;
 }
@@ -296,6 +296,28 @@ function displayHoneyCredential(credential, container) {
             <span class="detail-label">Emitido em</span>
             <span class="detail-value">${new Date(credential.issuanceDate).toLocaleDateString('pt-BR')}</span>
         </div>
+        ${subject.evidence && (subject.evidence.processPhotos?.length || subject.evidence.labDocument) ? `
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid #f0f0f0">
+            <h4 style="font-size:0.9em;color:#333;margin-bottom:12px">📸 Evidências</h4>
+            ${subject.evidence.processPhotos?.length ? `
+            <div style="margin-bottom:12px">
+                <span style="font-size:0.85em;color:#888;display:block;margin-bottom:8px">Fotos do Processo:</span>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    ${subject.evidence.processPhotos.map((url, i) =>
+                        `<a href="${url}" target="_blank" style="display:block;width:80px;height:80px;border-radius:8px;overflow:hidden;border:2px solid #e0e0e0">
+                            <img src="${url}" alt="Foto ${i+1}" style="width:100%;height:100%;object-fit:cover">
+                        </a>`
+                    ).join('')}
+                </div>
+            </div>` : ''}
+            ${subject.evidence.labDocument ? `
+            <div>
+                <span style="font-size:0.85em;color:#888;display:block;margin-bottom:8px">Documento de Análise:</span>
+                <a href="${subject.evidence.labDocument}" target="_blank" style="display:inline-block;padding:8px 12px;background:#f0f0f0;border-radius:6px;text-decoration:none;color:#333;font-size:0.85em">
+                    📄 Ver documento
+                </a>
+            </div>` : ''}
+        </div>` : ''}
     `;
 }
 
@@ -386,6 +408,47 @@ function loadHoneyViewPage(credential) {
 
     const idEl = document.getElementById('v-id');
     if (idEl) idEl.textContent = credential.id || '-';
+
+    // Display evidence if available
+    if (subject.evidence && (subject.evidence.processPhotos?.length || subject.evidence.labDocument)) {
+        const evidenceSection = document.getElementById('evidence-section');
+        const evidenceContent = document.getElementById('evidence-content');
+
+        if (evidenceSection && evidenceContent) {
+            let html = '';
+
+            if (subject.evidence.processPhotos?.length) {
+                html += `
+                    <div style="margin-bottom:16px">
+                        <div class="detail-label" style="margin-bottom:8px">Fotos do Processo:</div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap">
+                            ${subject.evidence.processPhotos.map((url, i) =>
+                                `<a href="${url}" target="_blank" style="display:block;width:100px;height:100px;border-radius:8px;overflow:hidden;border:2px solid #e0e0e0">
+                                    <img src="${url}" alt="Foto ${i+1}" style="width:100%;height:100%;object-fit:cover">
+                                </a>`
+                            ).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (subject.evidence.labDocument) {
+                html += `
+                    <div class="detail-row">
+                        <span class="detail-label">Documento de Análise</span>
+                        <span class="detail-value">
+                            <a href="${subject.evidence.labDocument}" target="_blank" style="color:#0E4E0B;text-decoration:none;font-weight:600">
+                                📄 Ver documento →
+                            </a>
+                        </span>
+                    </div>
+                `;
+            }
+
+            evidenceContent.innerHTML = html;
+            evidenceSection.style.display = 'block';
+        }
+    }
 }
 
 // ── Página: recover.html ─────────────────────────────────────────────────────
