@@ -91,6 +91,32 @@ def check_credential():
         quality = subject.get('qualityAnalysis', {})
         certs = subject.get('certifications', {})
 
+        # Build credentialSubject with all fields including evidence
+        credential_subject = {
+            'id': subject.get('id'),
+            'name': subject.get('name'),
+            'email': subject.get('email'),
+            'blockchainHash': subject.get('blockchainHash'),
+            'honeyBatch': {
+                'batchNumber': honey_batch.get('batchNumber'),
+                'harvestDate': honey_batch.get('harvestDate'),
+                'location': honey_batch.get('location'),
+                'coordinates': honey_batch.get('coordinates'),
+                'floralType': honey_batch.get('floralType'),
+                'quantityKg': honey_batch.get('quantityKg'),
+            },
+            'qualityAnalysis': {
+                'moisture': quality.get('moisture'),
+                'hmf': quality.get('hmf'),
+                'qualityScore': quality.get('qualityScore'),
+            },
+            'certifications': certs,
+        }
+
+        # Include evidence if present
+        if subject.get('evidence'):
+            credential_subject['evidence'] = subject.get('evidence')
+
         result = {
             'valid': is_valid,
             'message': 'Assinatura válida' if is_valid else 'Assinatura inválida',
@@ -99,26 +125,7 @@ def check_credential():
                 'type': credential.get('type', []),
                 'issuer': issuer_did,
                 'issuanceDate': credential.get('issuanceDate'),
-                'credentialSubject': {
-                    'id': subject.get('id'),
-                    'name': subject.get('name'),
-                    'email': subject.get('email'),
-                    'blockchainHash': subject.get('blockchainHash'),
-                    'honeyBatch': {
-                        'batchNumber': honey_batch.get('batchNumber'),
-                        'harvestDate': honey_batch.get('harvestDate'),
-                        'location': honey_batch.get('location'),
-                        'coordinates': honey_batch.get('coordinates'),
-                        'floralType': honey_batch.get('floralType'),
-                        'quantityKg': honey_batch.get('quantityKg'),
-                    },
-                    'qualityAnalysis': {
-                        'moisture': quality.get('moisture'),
-                        'hmf': quality.get('hmf'),
-                        'qualityScore': quality.get('qualityScore'),
-                    },
-                    'certifications': certs,
-                }
+                'credentialSubject': credential_subject
             }
         }
 
