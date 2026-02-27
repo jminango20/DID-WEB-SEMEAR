@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
         nav {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #0E4E0B 0%, #062E04 100%);
             color: white;
             padding: 16px 32px;
             display: flex;
@@ -18,6 +18,18 @@
         nav h1 { font-size: 1.3em; }
         nav a { color: white; text-decoration: none; opacity: 0.85; margin-left: 20px; }
         nav a:hover { opacity: 1; }
+        .logos {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: white;
+        }
+        .logos img {
+            height: 32px;
+            object-fit: contain;
+        }
         .container { max-width: 1100px; margin: 32px auto; padding: 0 24px; }
         .stats {
             display: grid;
@@ -32,13 +44,13 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             text-align: center;
         }
-        .stat-card .stat-number { font-size: 2em; font-weight: 700; color: #f59e0b; }
+        .stat-card .stat-number { font-size: 2em; font-weight: 700; color: #0E4E0B; }
         .stat-card .stat-label { color: #888; font-size: 0.85em; margin-top: 4px; }
         .actions { margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
         .btn {
             display: inline-block;
             padding: 12px 24px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #0E4E0B 0%, #062E04 100%);
             color: white;
             text-decoration: none;
             border-radius: 8px;
@@ -49,13 +61,13 @@
             display: inline-block;
             padding: 12px 24px;
             background: white;
-            color: #f59e0b;
+            color: #0E4E0B;
             text-decoration: none;
             border-radius: 8px;
             font-weight: 600;
-            border: 2px solid #f59e0b;
+            border: 2px solid #0E4E0B;
         }
-        .btn-outline:hover { background: #fef3c7; }
+        .btn-outline:hover { background: #E8F5E7; }
         .section-title { font-size: 1.1em; font-weight: 700; color: #333; margin-bottom: 12px; }
         .card {
             background: white;
@@ -95,14 +107,14 @@
         .alert.error { background: #f8d7da; color: #721c24; }
         .btn-qr {
             padding: 4px 10px;
-            background: #fef3c7;
-            color: #d97706;
-            border: 1px solid #f59e0b;
+            background: #E8F5E7;
+            color: #0E4E0B;
+            border: 1px solid #0E4E0B;
             border-radius: 6px;
             font-size: 12px;
             cursor: pointer;
         }
-        .btn-qr:hover { background: #f59e0b; color: white; }
+        .btn-qr:hover { background: #0E4E0B; color: white; }
         .modal-overlay {
             display: none;
             position: fixed;
@@ -144,6 +156,11 @@
             <a href="{{ url_for('admin.logout') }}">Sair</a>
         </div>
     </nav>
+    <div class="logos">
+        <img src="/static/images/logo-cpqd.png" alt="CPqD">
+        <img src="/static/images/logo-semear.png" alt="Semear Digital">
+        <img src="/static/images/logo-embrapa.png" alt="Embrapa">
+    </div>
 
     <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -283,11 +300,11 @@
             }
         }
 
-        // Poll every 3 seconds
-        setInterval(updateCredentialStatus, 3000);
+        // Poll every 10 seconds (reduced to save server resources)
+        setInterval(updateCredentialStatus, 10000);
 
-        // Initial check after 1 second
-        setTimeout(updateCredentialStatus, 1000);
+        // Initial check after 2 seconds
+        setTimeout(updateCredentialStatus, 2000);
     </script>
 </body>
 </html>

@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; }
         nav {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #0E4E0B 0%, #062E04 100%);
             color: white;
             padding: 16px 32px;
             display: flex;
@@ -18,6 +18,18 @@
         nav h1 { font-size: 1.3em; }
         nav a { color: white; text-decoration: none; opacity: 0.85; }
         nav a:hover { opacity: 1; }
+        .logos {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: white;
+        }
+        .logos img {
+            height: 32px;
+            object-fit: contain;
+        }
         .container { max-width: 640px; margin: 40px auto; padding: 0 24px; }
         .card {
             background: white;
@@ -38,12 +50,12 @@
             margin-bottom: 8px;
             transition: border-color 0.2s;
         }
-        input:focus { outline: none; border-color: #f59e0b; }
+        input:focus { outline: none; border-color: #0E4E0B; }
         .btn-row { display: flex; gap: 12px; margin-top: 8px; }
         button {
             flex: 1;
             padding: 14px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #0E4E0B 0%, #062E04 100%);
             color: white;
             border: none;
             border-radius: 8px;
@@ -68,13 +80,13 @@
         .alert.error { background: #f8d7da; color: #721c24; }
         .alert.success { background: #d4edda; color: #155724; }
         .info-box {
-            background: #fef3c7;
-            border: 1px solid #f59e0b;
+            background: #E8F5E7;
+            border: 1px solid #0E4E0B;
             border-radius: 8px;
             padding: 14px 16px;
             margin-bottom: 24px;
             font-size: 0.88em;
-            color: #92400e;
+            color: #062E04;
         }
     </style>
 </head>
@@ -83,6 +95,11 @@
         <h1>🍯 Coopamel — Rastreabilidade</h1>
         <a href="{{ url_for('beekeepers.list_beekeepers') }}">← Lista de Apicultores</a>
     </nav>
+    <div class="logos">
+        <img src="/static/images/logo-cpqd.png" alt="CPqD">
+        <img src="/static/images/logo-semear.png" alt="Semear Digital">
+        <img src="/static/images/logo-embrapa.png" alt="Embrapa">
+    </div>
 
     <div class="container">
         <div class="card">
