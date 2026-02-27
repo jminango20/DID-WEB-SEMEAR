@@ -8,7 +8,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #5DD9A8 0%, #009B3A 100%);
             min-height: 100vh;
             padding: 20px;
         }
@@ -21,13 +21,25 @@
             overflow: hidden;
         }
         header {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #5DD9A8 0%, #009B3A 100%);
             color: white;
-            padding: 40px;
+            padding: 40px 40px 24px;
             text-align: center;
         }
         header h1 { font-size: 2em; margin-bottom: 8px; }
         header p { opacity: 0.85; font-size: 0.95em; }
+        .logos {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: white;
+        }
+        .logos img {
+            height: 32px;
+            object-fit: contain;
+        }
         main { padding: 40px; }
         .input-section h2 { color: #333; margin-bottom: 8px; font-size: 1.2em; }
         .input-section p { color: #666; margin-bottom: 20px; font-size: 0.9em; }
@@ -43,11 +55,11 @@
             margin-bottom: 16px;
             transition: border-color 0.2s;
         }
-        textarea:focus { outline: none; border-color: #f59e0b; }
+        textarea:focus { outline: none; border-color: #5DD9A8; }
         .btn-primary {
             width: 100%;
             padding: 14px;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            background: linear-gradient(135deg, #5DD9A8 0%, #009B3A 100%);
             color: white;
             border: none;
             border-radius: 10px;
@@ -56,7 +68,7 @@
             cursor: pointer;
             transition: all 0.3s;
         }
-        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,158,11,0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(93,217,168,0.4); }
         .btn-secondary {
             padding: 10px 20px;
             background: #f0f0f0;
@@ -122,22 +134,22 @@
             width: 100%;
             padding: 12px;
             margin-bottom: 12px;
-            background: #fef3c7;
-            color: #d97706;
-            border: 2px solid #f59e0b;
+            background: #E0F7EF;
+            color: #009B3A;
+            border: 2px solid #5DD9A8;
             border-radius: 10px;
             font-size: 0.95em;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
         }
-        .btn-scan:hover { background: #f59e0b; color: white; }
+        .btn-scan:hover { background: #5DD9A8; color: white; }
         #qr-reader-container {
             display: none;
             margin-bottom: 16px;
             border-radius: 10px;
             overflow: hidden;
-            border: 2px solid #f59e0b;
+            border: 2px solid #5DD9A8;
         }
         #qr-stop-btn {
             display: none;
@@ -168,6 +180,11 @@
             <h1>🔍 Verificador de Certificados</h1>
             <p>Verifique de forma independente certificados de mel da Cooperativa Coopamel</p>
         </header>
+        <div class="logos">
+            <img src="/static/images/logo-cpqd.png" alt="CPqD">
+            <img src="/static/images/logo-semear.png" alt="Semear Digital">
+            <img src="/static/images/logo-embrapa.png" alt="Embrapa">
+        </div>
 
         <main>
             <div class="input-section">
